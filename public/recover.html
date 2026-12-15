@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f8fc"><title>Recover admin password · PeoplePulse HR</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+.recovery-wrap{min-height:100vh;display:grid;place-items:center;padding:28px;background:var(--bg,#f6f8fc)}
+.recovery-card{width:min(100%,520px);background:var(--panel,#fff);border:1px solid var(--line,#e5e9f2);border-radius:20px;padding:32px;box-shadow:0 18px 55px rgba(20,35,70,.10)}
+.recovery-card h1{margin:0 0 8px;font-size:26px}.recovery-card p{color:var(--muted,#69758b);line-height:1.6}.recovery-card form{display:grid;gap:14px}.recovery-card label{display:grid;gap:7px;font-weight:600}.recovery-card input{width:100%;padding:12px;border:1px solid var(--line,#dce2ed);border-radius:10px;background:var(--panel,#fff);color:inherit}.recovery-card .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.recovery-card a{color:var(--primary,#345eea)}#message{min-height:22px;font-size:14px}.security-note{font-size:13px;background:var(--soft,#f3f6fb);padding:12px;border-radius:10px}
+</style>
+</head>
+<body>
+<main class="recovery-wrap"><section class="recovery-card">
+<div class="eyebrow">PEOPLEPULSE HR · ACCOUNT RECOVERY</div>
+<h1>Reset administrator password</h1>
+<p>Use the one-time recovery key configured by the service owner. This changes only the administrator password; it does not intentionally delete HR records.</p>
+<form id="recoveryForm">
+<label>Administrator email<input name="email" type="email" autocomplete="username" required placeholder="admin@company.com"></label>
+<label>One-time recovery key<input name="recoveryKey" type="password" autocomplete="off" required minlength="24" placeholder="Paste the key from your hosting settings"></label>
+<label>New password<input name="newPassword" type="password" autocomplete="new-password" required minlength="12" placeholder="At least 12 characters"></label>
+<label>Confirm new password<input name="confirmPassword" type="password" autocomplete="new-password" required minlength="12" placeholder="Re-enter new password"></label>
+<div id="message" role="status" aria-live="polite"></div>
+<div class="actions"><button class="btn" type="submit">Reset password</button><a href="/">Back to login</a></div>
+</form>
+<p class="security-note">After a successful reset, remove or rotate <strong>ADMIN_RECOVERY_KEY</strong> in your hosting environment. Never share this key or your new password.</p>
+</section></main>
+<script>
+document.getElementById('recoveryForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget);const message=document.getElementById('message');
+ if(f.get('newPassword')!==f.get('confirmPassword')){message.textContent='The new passwords do not match.';return;}
+ message.textContent='Resetting password…';
+ try{const r=await fetch('/api/admin/recover-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:f.get('email'),recoveryKey:f.get('recoveryKey'),newPassword:f.get('newPassword')})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Password reset failed.');message.textContent='Password reset successfully. Go back to login and sign in with your new password.';e.currentTarget.reset();}
+ catch(err){message.textContent=err.message;}
+});
+</script>
+</body></html>
